@@ -17,7 +17,7 @@
             <div>
                 <div class="flex items-center justify-between">
                     <a href="{{ route('admin.dashboard') }}">
-                        <x-brand-logo :dark="true" />
+                        <img src="{{ asset('images/hidji-logo.jpeg') }}" alt="Hidji Coffee and Matcha" class="h-[64px] w-[128px] rounded-xl object-cover">
                     </a>
                     <span class="rounded-full bg-[#C9A98A] px-2.5 py-0.5 text-[11px] font-semibold text-[#3F2616]">
                         Admin

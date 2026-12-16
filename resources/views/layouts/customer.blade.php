@@ -18,7 +18,7 @@
     <header class="sticky top-0 z-40 border-b border-[#E8DECC] bg-[#F8F2E7]/95 backdrop-blur-md">
         <div class="mx-auto flex h-[83px] max-w-[1440px] items-center justify-between px-6 lg:px-20">
             <a href="{{ route('home') }}" class="shrink-0">
-                <x-brand-logo />
+                <img src="{{ asset('images/hidji-logo.jpeg') }}" alt="Hidji Coffee and Matcha" class="h-[64px] w-[128px] object-cover mix-blend-multiply">
             </a>
 
             <nav class="hidden items-center gap-8 md:flex">

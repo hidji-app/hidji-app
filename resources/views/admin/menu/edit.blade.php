@@ -5,13 +5,41 @@
 @section('content')
     @php
         $existingRows = $menu->menuBahans->map(fn ($mb) => [
+            'jenis' => 'existing',
             'bahan_id' => $mb->bahan_id,
+            'nama_bahan' => '',
+            'kategori_bahan' => '',
+            'satuan' => 'gram',
+            'stok_fisik' => 0,
+            'stok_minimum' => 0,
+            'harga_beli' => '',
             'takaran' => $mb->takaran,
         ])->values()->toArray();
 
         $initialRows = old('bahans', ! empty($existingRows) ? $existingRows : [
-            ['bahan_id' => $bahans->first()?->id ?? '', 'takaran' => 18],
+            [
+                'jenis' => $bahans->isNotEmpty() ? 'existing' : 'baru',
+                'bahan_id' => $bahans->first()?->id ?? '',
+                'nama_bahan' => '',
+                'kategori_bahan' => '',
+                'satuan' => '',
+                'stok_fisik' => 0,
+                'stok_minimum' => 0,
+                'harga_beli' => '',
+                'takaran' => 18,
+            ],
         ]);
+        $initialRows = array_map(fn ($row) => array_merge([
+            'jenis' => 'existing',
+            'bahan_id' => '',
+            'nama_bahan' => '',
+            'kategori_bahan' => '',
+            'satuan' => 'gram',
+            'stok_fisik' => 0,
+            'stok_minimum' => 0,
+            'harga_beli' => '',
+            'takaran' => 10,
+        ], $row), $initialRows);
     @endphp
 
     <div class="mx-auto max-w-3xl">
@@ -24,8 +52,16 @@
         <form action="{{ route('admin.menu.update', $menu) }}" method="POST" enctype="multipart/form-data"
             x-data="{
                 rows: @js(array_values($initialRows)),
-                addRow() { this.rows.push({ bahan_id: '{{ $bahans->first()?->id ?? '' }}', takaran: 10 }); },
-                removeRow(idx) { if (this.rows.length > 1) this.rows.splice(idx, 1); }
+                showBahanModal: false,
+                activeBahanIndex: null,
+                addRow() { this.rows.push({ jenis: @js($bahans->isNotEmpty() ? 'existing' : 'baru'), bahan_id: @js($bahans->first()?->id), nama_bahan: '', kategori_bahan: '', satuan: '', stok_fisik: '', stok_minimum: '', harga_beli: '', takaran: 10 }); },
+                removeRow(idx) { if (this.rows.length > 1) this.rows.splice(idx, 1); },
+                openBahanModal(idx) { this.activeBahanIndex = idx; this.showBahanModal = true; },
+                saveBahan() {
+                    if ([this.$refs.namaBahan, this.$refs.kategoriBahan, this.$refs.satuanBahan].every(field => field.reportValidity())) {
+                        this.showBahanModal = false;
+                    }
+                }
             }"
             class="space-y-6 rounded-3xl border border-[#E8DECC] bg-white p-6 shadow-sm lg:p-8">
             @csrf
@@ -89,14 +125,41 @@
                 <div class="space-y-3">
                     <template x-for="(row, index) in rows" :key="index">
                         <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E8DECC] bg-[#F8F2E7]/50 p-3">
+                            <div class="w-full">
+                                <label class="sr-only" :for="'jenis-' + index">Jenis bahan baku</label>
+                                <select :id="'jenis-' + index" :name="'bahans[' + index + '][jenis]'" x-model="row.jenis" @change="if ($event.target.value === 'baru') openBahanModal(index)" required
+                                    class="rounded-xl border border-[#E8DECC] bg-white px-3 py-2 text-sm text-[#3F2616]">
+                                    <option value="existing">Pilih bahan yang sudah ada</option>
+                                    <option value="baru">Buat bahan baku baru</option>
+                                </select>
+                            </div>
+                            <template x-if="row.jenis === 'existing'">
                             <div class="flex-1 min-w-[200px]">
-                                <select :name="'bahans[' + index + '][bahan_id]'" x-model="row.bahan_id" required
+                                <select :name="'bahans[' + index + '][bahan_id]'" x-model="row.bahan_id"
                                     class="w-full rounded-xl border border-[#E8DECC] bg-white px-3 py-2 text-sm text-[#3F2616]">
                                     @foreach ($bahans as $bahan)
                                         <option value="{{ $bahan->id }}">{{ $bahan->nama }} ({{ $bahan->satuan }})</option>
                                     @endforeach
                                 </select>
                             </div>
+                            </template>
+                            <template x-if="row.jenis === 'baru'">
+                                <div class="flex w-full items-center justify-between gap-3 rounded-xl border border-[#B4C9A8] bg-[#E3EBDA]/60 px-4 py-3">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold text-[#3F2616]" x-text="row.nama_bahan || 'Lengkapi detail bahan baku'"></p>
+                                        <p class="text-xs text-[#85766A]" x-text="row.kategori_bahan + ' · ' + row.satuan"></p>
+                                    </div>
+                                    <button type="button" @click="openBahanModal(index)" class="shrink-0 rounded-full border border-[#C9A98A] bg-white px-3 py-1.5 text-xs font-semibold text-[#3F2616]">
+                                        Ubah detail
+                                    </button>
+                                    <input type="hidden" :name="'bahans[' + index + '][nama_bahan]'" x-model="row.nama_bahan">
+                                    <input type="hidden" :name="'bahans[' + index + '][kategori_bahan]'" x-model="row.kategori_bahan">
+                                    <input type="hidden" :name="'bahans[' + index + '][satuan]'" x-model="row.satuan">
+                                    <input type="hidden" :name="'bahans[' + index + '][stok_fisik]'" x-model="row.stok_fisik">
+                                    <input type="hidden" :name="'bahans[' + index + '][stok_minimum]'" x-model="row.stok_minimum">
+                                    <input type="hidden" :name="'bahans[' + index + '][harga_beli]'" x-model="row.harga_beli">
+                                </div>
+                            </template>
                             <div class="w-36">
                                 <input type="number" min="1" :name="'bahans[' + index + '][takaran]'" x-model.number="row.takaran" required
                                     class="w-full rounded-xl border border-[#E8DECC] bg-white px-3 py-2 text-sm text-[#3F2616]">
@@ -108,6 +171,7 @@
                         </div>
                     </template>
                 </div>
+                <x-admin.bahan-baku-modal />
             </div>
 
             <div class="flex items-center justify-between border-t border-[#E8DECC] pt-5">

@@ -16,7 +16,7 @@
         <aside class="flex flex-col justify-between bg-[#2E4A34] p-8 text-[#F8F2E7] lg:w-[640px] lg:shrink-0 lg:p-14">
             <div>
                 <a href="{{ route('home') }}" class="inline-block">
-                    <x-brand-logo :dark="true" />
+                    <img src="{{ asset('images/hidji-logo.jpeg') }}" alt="Hidji Coffee and Matcha" class="h-[64px] w-[128px] rounded-xl object-cover">
                 </a>
                 <div class="mt-12 space-y-4">
                     <span class="inline-flex items-center rounded-full bg-[#E3EBDA]/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-[#E3EBDA]">
@@ -32,18 +32,7 @@
             </div>
 
             <div class="my-10 flex items-center justify-center">
-                <div class="relative flex h-60 w-60 items-center justify-center rounded-[32px] bg-[#E3EBDA]/10 border border-white/10">
-                    <svg class="h-44 w-44" viewBox="0 0 180 180" fill="none">
-                        <circle cx="90" cy="90" r="76" fill="#E3EBDA" fill-opacity="0.12" />
-                        <path d="M56 62 L65 138 C66 142 69 145 74 145 L106 145 C111 145 114 142 115 138 L124 62 Z" fill="#F8F2E7" />
-                        <path d="M61 84 L67 136 C67.5 139 70 140 73 140 L107 140 C110 140 112.5 139 113 136 L119 84 Z" fill="#6F9168" />
-                        <path d="M61 84 Q90 76 119 84 L119 94 Q90 87 61 94 Z" fill="#E3EBDA" />
-                        <rect x="50" y="50" width="80" height="13" rx="6.5" fill="#C9A98A" />
-                        <path d="M105 26 L96 55" stroke="#3F2616" stroke-width="5" stroke-linecap="round" />
-                        <circle cx="132" cy="46" r="18" fill="#FAEDCD" />
-                        <path d="M126 46 L130 50 L138 42" stroke="#2E4A34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                </div>
+                <img src="{{ asset('images/hidji-auth-product.png') }}" alt="Produk kopi dan roti Hidji" class="h-[320px] w-[282px] rounded-[32px] object-cover shadow-xl lg:h-[370px] lg:w-[325px]">
             </div>
 
             <div class="flex items-center justify-between border-t border-white/15 pt-6 text-xs text-[#B4C9A8]">

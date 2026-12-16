@@ -54,16 +54,7 @@
         {{-- Hero Visual Card with Floating Cards --}}
         <div class="relative lg:col-span-5">
             <div class="relative mx-auto flex h-[380px] max-w-md items-center justify-center rounded-[32px] border border-[#B4C9A8] bg-[#E3EBDA] p-8 shadow-sm">
-                <svg class="h-64 w-64" viewBox="0 0 220 220" fill="none">
-                    <circle cx="110" cy="115" r="88" fill="#B4C9A8" fill-opacity="0.45" />
-                    <path d="M68 74 L78 168 C79 173 83 177 88 177 L132 177 C137 177 141 173 142 168 L152 74 Z" fill="#FFFFFF" stroke="#3F2616" stroke-width="3.5" />
-                    <path d="M74 102 L81 165 C81.5 168 84 170 87 170 L133 170 C136 170 138.5 168 139 165 L146 102 Z" fill="#C9A98A" />
-                    <path d="M78 134 L81 165 C81.5 168 84 170 87 170 L133 170 C136 170 138.5 168 139 165 L142 134 Z" fill="#6F4528" />
-                    <rect x="61" y="60" width="98" height="14" rx="7" fill="#2E4A34" />
-                    <path d="M128 32 L117 65" stroke="#3F2616" stroke-width="5.5" stroke-linecap="round" />
-                    <circle cx="110" cy="126" r="14" fill="#FFFFFF" fill-opacity="0.9" />
-                    <path d="M107 132 C107 125 113 122 115 119 C117 123 116 131 107 132 Z" fill="#2E4A34" />
-                </svg>
+                <img src="{{ asset('images/hidji-product.png') }}" alt="Kopi dan matcha Hidji" class="absolute inset-0 h-full w-full rounded-[32px] object-cover">
 
                 {{-- Floating Card 1 --}}
                 <div class="absolute -left-4 top-6 rounded-2xl border border-[#E8DECC] bg-white px-4 py-3 shadow-md sm:-left-8">

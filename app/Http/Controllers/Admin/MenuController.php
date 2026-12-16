@@ -129,6 +129,16 @@ class MenuController extends Controller
      */
     private function validateMenu(Request $request): array
     {
+        $bahans = $request->input('bahans');
+        if (is_array($bahans)) {
+            foreach ($bahans as $index => $row) {
+                if (is_array($row) && ! isset($row['jenis']) && ! empty($row['bahan_id'])) {
+                    $bahans[$index]['jenis'] = 'existing';
+                }
+            }
+            $request->merge(['bahans' => $bahans]);
+        }
+
         return $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'kategori' => ['required', 'in:Kopi,Non-Kopi,Makanan'],
@@ -136,13 +146,24 @@ class MenuController extends Controller
             'deskripsi' => ['required', 'string', 'max:1000'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
             'bahans' => ['nullable', 'array'],
-            'bahans.*.bahan_id' => ['required_with:bahans', 'integer', 'exists:bahans,id'],
+            'bahans.*.jenis' => ['required', 'in:existing,baru'],
+            'bahans.*.bahan_id' => ['nullable', 'required_if:bahans.*.jenis,existing', 'integer', 'exists:bahans,id', 'distinct'],
+            'bahans.*.nama_bahan' => ['nullable', 'required_if:bahans.*.jenis,baru', 'string', 'max:255', 'distinct:ignore_case'],
+            'bahans.*.kategori_bahan' => ['nullable', 'required_if:bahans.*.jenis,baru', 'in:Kopi & Teh,Susu & Krimer,Sirup & Pemanis,Bubuk & Perisa,Makanan,Lainnya'],
+            'bahans.*.satuan' => ['nullable', 'required_if:bahans.*.jenis,baru', 'string', 'max:20'],
+            'bahans.*.stok_fisik' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+            'bahans.*.stok_minimum' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+            'bahans.*.harga_beli' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'bahans.*.takaran' => ['required_with:bahans', 'integer', 'min:1', 'max:100000'],
         ], [
             'nama.required' => 'Nama menu wajib diisi.',
             'kategori.required' => 'Kategori wajib dipilih.',
             'harga.required' => 'Harga menu wajib diisi.',
             'deskripsi.required' => 'Deskripsi menu wajib diisi.',
+            'bahans.*.bahan_id.required_if' => 'Pilih bahan baku yang sudah tersedia.',
+            'bahans.*.nama_bahan.required_if' => 'Nama bahan baku baru wajib diisi.',
+            'bahans.*.kategori_bahan.required_if' => 'Kategori bahan baku baru wajib dipilih.',
+            'bahans.*.satuan.required_if' => 'Satuan bahan baku baru wajib diisi.',
         ]);
     }
 
@@ -155,8 +176,21 @@ class MenuController extends Controller
 
         $deduped = [];
         foreach ($recipes as $row) {
-            $bahanId = (int) ($row['bahan_id'] ?? 0);
             $takaran = (int) ($row['takaran'] ?? 0);
+            if (($row['jenis'] ?? null) === 'baru' && $takaran > 0) {
+                $bahan = Bahan::query()->create([
+                    'nama' => trim($row['nama_bahan']),
+                    'kategori' => $row['kategori_bahan'],
+                    'satuan' => trim($row['satuan']),
+                    'stok_fisik' => (int) ($row['stok_fisik'] ?? 0),
+                    'stok_minimum' => (int) ($row['stok_minimum'] ?? 0),
+                    'harga_beli' => isset($row['harga_beli']) ? (int) $row['harga_beli'] : null,
+                ]);
+                $bahanId = $bahan->id;
+            } else {
+                $bahanId = (int) ($row['bahan_id'] ?? 0);
+            }
+
             if ($bahanId > 0 && $takaran > 0) {
                 $deduped[$bahanId] = $takaran;
             }

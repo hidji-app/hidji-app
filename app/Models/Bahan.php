@@ -10,10 +10,12 @@ class Bahan extends Model
 {
     protected $fillable = [
         'nama',
+        'kategori',
         'satuan',
         'stok_fisik',
         'stok_ditahan',
         'stok_minimum',
+        'harga_beli',
     ];
 
     protected function casts(): array
@@ -22,6 +24,7 @@ class Bahan extends Model
             'stok_fisik' => 'integer',
             'stok_ditahan' => 'integer',
             'stok_minimum' => 'integer',
+            'harga_beli' => 'integer',
         ];
     }
 

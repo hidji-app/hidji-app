@@ -6,9 +6,9 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-[#3F2616]">Antrean Pesanan</h1>
-            <p class="mt-1 text-sm text-[#85766A]">Kelola pesanan masuk berurutan berdasarkan slot waktu pengambilan.</p>
+            <p class="mt-1 text-sm text-[#85766A]">Pesanan yang paling dekat waktu pengambilannya diprioritaskan di bagian atas.</p>
         </div>
-        <a href="{{ route('staf.antrean', ['tab' => $tab]) }}" class="rounded-full border border-[#E8DECC] bg-white px-4 py-2 text-xs font-semibold text-[#3F2616] hover:border-[#6F4528]">
+        <a href="{{ route('staf.antrean', ['tab' => $tab, 'slot' => $selectedSlot]) }}" class="rounded-full border border-[#E8DECC] bg-white px-4 py-2 text-xs font-semibold text-[#3F2616] hover:border-[#6F4528]">
             Muat Ulang Antrean
         </a>
     </div>
@@ -48,6 +48,27 @@
         </a>
     </div>
 
+    <form action="{{ route('staf.antrean') }}" method="GET" class="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-[#E8DECC] bg-white p-4">
+        <input type="hidden" name="tab" value="{{ $tab }}">
+        <div>
+            <label for="slot" class="mb-1.5 block text-xs font-semibold text-[#5D4B3E]">Filter slot pengambilan</label>
+            <select id="slot" name="slot" class="min-w-48 rounded-xl border border-[#E8DECC] bg-[#F8F2E7]/50 px-3 py-2 text-sm text-[#3F2616] focus:border-[#6F4528] focus:outline-none">
+                <option value="">Semua slot ({{ $counts[$tab] }})</option>
+                @foreach ($slotOptions as $slot)
+                    <option value="{{ $slot }}" @selected($selectedSlot === $slot)>{{ $slot }} WIB</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="rounded-full bg-[#6F4528] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#5A371F]">
+            Terapkan filter
+        </button>
+        @if ($selectedSlot !== '')
+            <a href="{{ route('staf.antrean', ['tab' => $tab]) }}" class="rounded-full border border-[#E8DECC] px-5 py-2.5 text-sm font-semibold text-[#3F2616] hover:border-[#6F4528]">
+                Hapus filter
+            </a>
+        @endif
+    </form>
+
     @if ($tab === 'diproses' && $orders->isNotEmpty())
         <div class="mb-5 rounded-2xl border border-[#FAEDCD] bg-[#FAEDCD]/70 px-4 py-3 text-xs font-medium text-[#916000]">
             Pesanan pada tab ini sedang diracik. Klik <strong>"Tandai siap &amp; kirim notifikasi"</strong> setelah minuman/makanan siap diletakkan di rak ambil.
@@ -57,7 +78,15 @@
     {{-- Order List --}}
     <div class="space-y-4">
         @forelse ($orders as $order)
-            <div class="rounded-3xl border border-[#E8DECC] bg-white p-6 shadow-sm">
+            @php
+                $urgencyClasses = match ($order->pickup_urgency) {
+                    'overdue' => ['card' => 'border-[#9A3A27] bg-[#FBE0D6]/60', 'badge' => 'bg-[#9A3A27] text-white'],
+                    'urgent' => ['card' => 'border-[#C2410C] bg-[#FFF1E8]', 'badge' => 'bg-[#C2410C] text-white'],
+                    'soon' => ['card' => 'border-[#D4A017] bg-[#FFF8DC]', 'badge' => 'bg-[#FAEDCD] text-[#755000]'],
+                    default => ['card' => 'border-[#E8DECC] bg-white', 'badge' => ''],
+                };
+            @endphp
+            <div class="rounded-3xl border p-6 shadow-sm {{ $urgencyClasses['card'] }}">
                 <div class="flex flex-col justify-between gap-4 border-b border-[#E8DECC] pb-4 sm:flex-row sm:items-center">
                     <div>
                         <div class="flex flex-wrap items-center gap-2.5">
@@ -65,6 +94,11 @@
                             <span class="rounded-full bg-[#3F2616] px-3 py-0.5 text-xs font-semibold text-white">
                                 Slot {{ $order->slot_waktu }} WIB
                             </span>
+                            @if ($order->pickup_alert)
+                                <span class="rounded-full px-3 py-0.5 text-xs font-bold {{ $urgencyClasses['badge'] }}">
+                                    {{ $order->pickup_alert }}
+                                </span>
+                            @endif
                             @if ($order->status === 'siap_ambil')
                                 <span class="rounded-full bg-[#E3EBDA] px-3 py-0.5 text-xs font-semibold text-[#2E4A34]">
                                     Notifikasi siap sudah dikirim

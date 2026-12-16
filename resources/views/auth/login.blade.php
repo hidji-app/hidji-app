@@ -4,6 +4,13 @@
 
 @section('content')
     <div class="rounded-[28px] border border-[#E8DECC] bg-white p-8 shadow-sm">
+        <a href="{{ route('home') }}" aria-label="Kembali ke beranda" class="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E8DECC] px-3.5 py-2 text-sm font-semibold text-[#6F4528] transition hover:border-[#6F4528] hover:bg-[#F8F2E7]">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            <span>Beranda</span>
+        </a>
+
         <div class="mb-6 grid grid-cols-2 rounded-full border border-[#E8DECC] bg-[#F8F2E7] p-1">
             <a href="{{ route('login') }}" class="rounded-full bg-[#6F4528] py-2.5 text-center text-sm font-semibold text-white shadow-sm">
                 Masuk
